@@ -104,21 +104,21 @@ pub async fn update_status_by_deposit_id(pool: impl sqlx::SqliteExecutor<'_>, de
 	.await?)
 }
 
-impl From<depix_api::DepositStatus> for DepositStatus {
+impl From<eulen::DepositStatus> for DepositStatus {
 	#[inline]
-	fn from(value: depix_api::DepositStatus) -> Self {
+	fn from(value: eulen::DepositStatus) -> Self {
 		match value {
-			depix_api::DepositStatus::Pending => Self::Pending,
-			depix_api::DepositStatus::UnderReview => Self::UnderReview,
-			depix_api::DepositStatus::Approved => Self::Approved,
-			depix_api::DepositStatus::DepixSent => Self::DepixSent,
-			depix_api::DepositStatus::Delayed => Self::Delayed,
-			depix_api::DepositStatus::Refunded => Self::Refunded,
-			depix_api::DepositStatus::Canceled => Self::Canceled,
-			depix_api::DepositStatus::Expired => Self::Expired,
-			depix_api::DepositStatus::Error => Self::Error,
-			depix_api::DepositStatus::Unknown => Self::Unknown,
-			depix_api::DepositStatus::WillRefund => Self::WillRefund,
+			eulen::DepositStatus::Pending => Self::Pending,
+			eulen::DepositStatus::UnderReview => Self::UnderReview,
+			eulen::DepositStatus::Approved => Self::Approved,
+			eulen::DepositStatus::DepixSent => Self::DepixSent,
+			eulen::DepositStatus::Delayed => Self::Delayed,
+			eulen::DepositStatus::Refunded => Self::Refunded,
+			eulen::DepositStatus::Canceled => Self::Canceled,
+			eulen::DepositStatus::Expired => Self::Expired,
+			eulen::DepositStatus::Error => Self::Error,
+			eulen::DepositStatus::Unknown => Self::Unknown,
+			eulen::DepositStatus::WillRefund => Self::WillRefund,
 		}
 	}
 }

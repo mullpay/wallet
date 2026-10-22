@@ -32,7 +32,7 @@ pub async fn webhook_middleware(app: State<app::AppState>, req: Request, next: m
 		return Err(error::Error::Unauthorized);
 	};
 
-	if secret != app.env.webhook_secret {
+	if secret != app.env.eulen_webhook_secret {
 		return Err(error::Error::Unauthorized);
 	}
 

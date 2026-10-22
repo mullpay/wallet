@@ -10,7 +10,7 @@ pub struct WebHookEvent {
 	pub deposit_id: uuid::Uuid,
 	#[serde(rename = "payerEUID")]
 	pub payer_euid: String,
-	pub status: depix_api::DepositStatus,
+	pub status: eulen::DepositStatus,
 	pub pix_key: String,
 }
 

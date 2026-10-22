@@ -77,13 +77,16 @@ async fn deposit_route(app: State<app::AppState>, auth: Extension<auth::Authenti
 		return Err(error::Error::InsufficientLimit);
 	}
 
-	let split = depix_api::SplitFee {
+	let split = eulen::SplitFee {
 		percent: INTERNAL_FEE_PERCENT,
 		address: app.env.spark_address.clone(),
 	};
 
-	let deposit = depix_api::deposit_pix(&app.env, deposit_amount_in_cents as u32, Some(&payload.address), account.eulen_id.as_deref(), Some(split)).await?;
-	let status = depix_api::get_deposit_status(&app.env, deposit.id).await?;
+	let deposit = app
+		.eulen_client
+		.deposit_pix(deposit_amount_in_cents as u32, Some(&payload.address), account.eulen_id.as_deref(), Some(split))
+		.await?;
+	let status = app.eulen_client.get_deposit_status(deposit.id).await?;
 
 	db::deposit::insert_deposit(
 		&app.pool,
@@ -119,7 +122,7 @@ async fn get_limit_route(app: State<app::AppState>, auth: Extension<auth::Authen
 async fn calc_limit(app: &app::AppState, eulen_id: Option<&str>) -> error::Result<(u32, u32, u32, u32)> {
 	let (min_deposit_amount_in_cents, max_deposit_amount_in_cents) = match eulen_id {
 		Some(id) => {
-			let info = depix_api::get_user_info(&app.env, id).await?;
+			let info = app.eulen_client.get_user_info(id).await?;
 
 			let max_deposit_amount_in_cents = info.max_daily_in_cents.saturating_sub(info.daily_volume_in_cents);
 			let min_deposit_amount_in_cents = 150u32;

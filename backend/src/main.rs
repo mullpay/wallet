@@ -2,9 +2,9 @@ pub mod app;
 pub mod auth;
 pub mod crypto;
 pub mod db;
-pub mod depix_api;
 pub mod env;
 pub mod error;
+pub mod eulen;
 pub mod middlewares;
 pub mod routes;
 

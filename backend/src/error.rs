@@ -12,7 +12,7 @@ pub enum Error {
 	SystemTime(std::time::SystemTimeError),
 	ParseIntError(std::num::ParseIntError),
 	Reqwest(reqwest::Error),
-	DepixServerError(depix_api::ErrorResponse),
+	DepixServerError(eulen::ErrorResponse),
 	Json(serde_json::Error),
 	FromHexError(hex::FromHexError),
 	Jwt(jsonwebtoken::errors::Error),
@@ -71,9 +71,9 @@ impl From<reqwest::Error> for Error {
 	}
 }
 
-impl From<depix_api::ErrorResponse> for Error {
+impl From<eulen::ErrorResponse> for Error {
 	#[inline(always)]
-	fn from(value: depix_api::ErrorResponse) -> Self {
+	fn from(value: eulen::ErrorResponse) -> Self {
 		Self::DepixServerError(value)
 	}
 }
