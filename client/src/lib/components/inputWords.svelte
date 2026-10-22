@@ -30,11 +30,8 @@
 		words.push(word);
 	}
 
-	function handlePaste(event: ClipboardEvent) {
-		event.preventDefault();
-
-		const pasted = event.clipboardData?.getData("text/plain") ?? "";
-		const parsed = pasted
+	function applyPastedWords(value: string) {
+		const parsed = value
 			.trim()
 			.toLowerCase()
 			.replace(/\n|\r|\t|,/g, " ")
@@ -49,6 +46,23 @@
 
 		input = "";
 		selected = 0;
+	}
+
+	function handlePaste(event: ClipboardEvent) {
+		const pasted = event.clipboardData?.getData("text/plain");
+		if (!pasted) return;
+
+		event.preventDefault();
+		applyPastedWords(pasted);
+	}
+
+	function handleInput(event: Event) {
+		const inputEvent = event as InputEvent;
+		const target = inputEvent.currentTarget as HTMLInputElement;
+
+		if (inputEvent.inputType === "insertFromPaste" || /[\s,]/.test(target.value.trim())) {
+			applyPastedWords(target.value);
+		}
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -88,6 +102,7 @@
 		{#if !disabled}
 			<input
 				bind:value={input}
+				oninput={handleInput}
 				onkeydown={handleKeydown}
 				onpaste={handlePaste}
 				class="min-w-30 flex-1 p-1 outline-none"
