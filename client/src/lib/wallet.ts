@@ -12,7 +12,8 @@ import { BTC_ASSET_ID } from "$lib/assets";
 import { confirmChallenge, createDeposit, getDepositLimit, requestChallenge } from "$lib/api";
 import { deriveKeys, sha256, sign } from "$lib/crypto";
 import { bytesToHex, stringToUint8Array } from "$lib/utils";
-import { identifyTransactionId } from "./validation";
+import { identifyTransactionId } from "$lib/validation";
+import { error } from "$lib/log";
 
 export type Balance = {
 	ownedBalance: bigint;
@@ -65,13 +66,13 @@ export class Wallet {
 	private depositClaimTimer?: ReturnType<typeof setInterval>;
 
 	private readonly sparkWallet: SparkWallet;
-	private readonly flashnet: FlashnetClient;
+	private readonly flashnet?: FlashnetClient;
 
 	private apiToken?: string;
 
 	public readonly mnemonic: string;
 
-	private constructor(sparkWallet: SparkWallet, flashnet: FlashnetClient, mnemonic: string) {
+	private constructor(sparkWallet: SparkWallet, mnemonic: string, flashnet?: FlashnetClient) {
 		this.sparkWallet = sparkWallet;
 		this.flashnet = flashnet;
 		this.mnemonic = mnemonic;
@@ -99,12 +100,18 @@ export class Wallet {
 
 		await sparkWallet.setPrivacyEnabled(true);
 
-		const flashnet = new FlashnetClient(sparkWallet);
-		await flashnet.initialize();
+		try {
+			const flashnet = new FlashnetClient(sparkWallet);
+			await flashnet.initialize();
 
-		cache = new Wallet(sparkWallet, flashnet, mnemonic);
-
-		return cache;
+			cache = new Wallet(sparkWallet, mnemonic, flashnet);
+			return cache;
+		} catch (err) {
+			error("Failed to initialize FlashnetClient:", error);
+			
+			cache = new Wallet(sparkWallet, mnemonic);
+			return cache;
+		}
 	}
 
 	private startDepositClaimJob() {
@@ -475,6 +482,10 @@ export class Wallet {
 	}
 
 	async listPools(query?: ListPoolsQuery) {
+		if(!this.flashnet){
+			throw "Flashnet unavailable.";
+		}
+
 		const assetAAddress = query?.assetA ? tokenIdentifier(query.assetA) : undefined;
 		const assetBAddress = query?.assetB ? tokenIdentifier(query.assetB) : undefined;
 
@@ -482,6 +493,10 @@ export class Wallet {
 	}
 
 	async simulateSwap(poolId: string, assetIn: AssetId, assetOut: AssetId, amountIn: bigint): Promise<SimulateSwapResponse> {
+		if(!this.flashnet){
+			throw "Flashnet unavailable.";
+		}
+		
 		const assetInAddress = tokenIdentifier(assetIn);
 		const assetOutAddress = tokenIdentifier(assetOut);
 
@@ -507,6 +522,10 @@ export class Wallet {
 		minAmountOut: bigint,
 		maxSlippageBps: number = 100
 	) {
+		if(!this.flashnet){
+			throw "Flashnet unavailable.";
+		}
+
 		const assetInAddress = tokenIdentifier(assetIn);
 		const assetOutAddress = tokenIdentifier(assetOut);
 
